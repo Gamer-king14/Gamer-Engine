@@ -21,7 +21,25 @@ el('remove').onclick=()=>{if(chosen){arr=arr.filter(o=>o!==chosen);chosen=null;r
 el('camera').onclick=()=>{yaw=.65;pitch=.35;zoom=34;draw()};
 canvas.onpointerdown=e=>{dragging=true;prevX=e.clientX;prevY=e.clientY;canvas.setPointerCapture(e.pointerId)};canvas.onpointerup=()=>dragging=false;canvas.onpointercancel=()=>dragging=false;
 canvas.onpointermove=e=>{if(!dragging)return;yaw+=(e.clientX-prevX)*.009;pitch=Math.max(-1,Math.min(1,pitch+(e.clientY-prevY)*.009));prevX=e.clientX;prevY=e.clientY;draw()};canvas.onwheel=e=>{zoom=Math.max(12,Math.min(70,zoom-e.deltaY*.04));draw()};
-function build(q){q=q.toLowerCase();if(q.includes('robot')){add('Würfel',1,'#8797a8',[0,0,0]);add('Würfel',.7,'#60d7ff',[0,1,0]);add('Kugel',.16,'#55ffb0',[-.2,1,.32]);add('Kugel',.16,'#55ffb0',[.2,1,.32]);add('Würfel',.3,'#334255',[-.8,0,0]);add('Würfel',.3,'#334255',[.8,0,0])}else if(q.includes('haus')){add('Würfel',1,'#60d7ff',[0,0,0]);add('Würfel',.8,'#ffb66d',[0,1,0]);add('Würfel',.3,'#34445a',[0,-.3,.55])}else if(q.includes('baum')){add('Zylinder',.5,'#8b5a35',[0,0,0]);add('Kugel',1.2,'#50e0a3',[0,1,0]);add('Kugel',.7,'#7cffae',[.5,1.4,0])}else if(q.includes('auto')){add('Würfel',1.8,'#e64c66',[0,0,0]);add('Würfel',1.1,'#a9eaff',[0,.6,0]);for(let a of [-.65,.65])for(let b of [-.55,.55])add('Kugel',.3,'#263543',[a,-.3,b])}else add('Würfel',1,'#60d7ff',[0,0,0]);el('status').textContent='Grundformen erstellt. Einzelne Objekte auswählen und bearbeiten.'}
+function build(q){
+q=q.toLowerCase();
+arr=[];chosen=null;refresh();draw();
+const part=(t,s,col,p)=>add(t,s,col,p);
+if(q.includes('robot')||q.includes('roboter')){
+part('Würfel',.85,'#8899aa',[0,.35,0]);part('Würfel',.65,'#60d7ff',[0,1.15,0]);part('Kugel',.14,'#50e0a3',[-.19,1.2,.34]);part('Kugel',.14,'#50e0a3',[.19,1.2,.34]);
+part('Zylinder',.22,'#64788e',[0,1.62,0]);part('Würfel',.28,'#42556a',[-.62,.35,0]);part('Würfel',.28,'#42556a',[.62,.35,0]);part('Zylinder',.22,'#64788e',[-.25,-.35,0]);part('Zylinder',.22,'#64788e',[.25,-.35,0]);part('Würfel',.18,'#50e0a3',[0,.48,.44]);
+}else if(q.includes('haus')||q.includes('house')){
+part('Würfel',1.25,'#f0c78a',[0,.35,0]);part('Würfel',.95,'#d75b53',[0,1.25,0]);part('Würfel',.32,'#563c30',[0,-.25,.67]);part('Würfel',.25,'#9be5ff',[-.4,.4,.66]);part('Würfel',.25,'#9be5ff',[.4,.4,.66]);part('Zylinder',.28,'#b75d48',[.42,1.6,-.35]);
+}else if(q.includes('baum')||q.includes('tree')){
+part('Zylinder',.55,'#8b5a35',[0,.1,0]);part('Kugel',1.05,'#36b86e',[0,.9,0]);part('Kugel',.75,'#68db8b',[-.45,1.45,.05]);part('Kugel',.7,'#4fc97a',[.45,1.35,-.1]);part('Kugel',.5,'#91efae',[0,1.65,.3]);
+}else if(q.includes('auto')||q.includes('car')){
+part('Würfel',1.7,'#e64c66',[0,.15,0]);part('Würfel',1.05,'#a9eaff',[0,.72,0]);part('Kugel',.36,'#273543',[-.62,-.3,.55]);part('Kugel',.36,'#273543',[.62,-.3,.55]);part('Kugel',.36,'#273543',[-.62,-.3,-.55]);part('Kugel',.36,'#273543',[.62,-.3,-.55]);part('Würfel',.18,'#f7d76c',[0,.12,.88]);
+}else if(q.includes('kugel')||q.includes('sphere'))part('Kugel',1,'#60d7ff',[0,0,0]);
+else if(q.includes('zylinder')||q.includes('cylinder'))part('Zylinder',1,'#60d7ff',[0,0,0]);
+else if(q.includes('würfel')||q.includes('cube'))part('Würfel',1,'#60d7ff',[0,0,0]);
+else {el('status').textContent='Befehl noch nicht erkannt. Versuche Roboter, Haus, Auto, Baum, Kugel oder Würfel.'}
+el('status').textContent='Modell als zusammenhängende Baugruppe erstellt. Teile können einzeln bearbeitet werden.';
+}
 el('create').onclick=()=>{let q=el('prompt').value.trim();if(q)build(q)};el('prompt').onkeydown=e=>{if(e.key==='Enter')el('create').click()};
 el('export').onclick=()=>{let data=arr.map(o=>({name:o.name,type:o.type,size:o.size,scale:o.scale,color:o.color,position:o.p,rotation:o.rotation}));navigator.clipboard.writeText(JSON.stringify(data,null,2)).then(()=>el('status').textContent='Modelldaten kopiert.').catch(()=>el('status').textContent='Kopieren wurde vom Browser blockiert.')};
 add('Würfel');
