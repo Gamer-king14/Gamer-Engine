@@ -1,0 +1,2 @@
+[functions.james-chat]
+verify_jwt = false
