@@ -10,6 +10,10 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const origin = req.headers.get("origin");
+  if (origin && origin !== "https://gamer-king14.github.io") return new Response(JSON.stringify({ error: "Origin nicht erlaubt." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (limited(ip)) return new Response(JSON.stringify({ error: "Zu viele Anfragen. Bitte warte eine Minute." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "POST only" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   try {
     const apiKey = Deno.env.get("OPENAI_API_KEY");
