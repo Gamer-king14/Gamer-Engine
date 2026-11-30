@@ -1,0 +1,4 @@
+# Supabase Edge Function settings
+[functions.james-chat]
+# Accepts the browser's project publishable API key; gateway JWT validation is disabled.
+verify_jwt = false
