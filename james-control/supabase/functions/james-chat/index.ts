@@ -8,6 +8,20 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+// Best-effort rate limit per Edge Function instance. Use a durable limiter for production.
+const rateBuckets = new Map<string, number[]>();
+const RATE_LIMIT = 8;
+const WINDOW_MS = 60_000;
+function limited(ip: string) {
+  const now = Date.now();
+  const recent = (rateBuckets.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= RATE_LIMIT) return true;
+  recent.push(now);
+  rateBuckets.set(ip, recent);
+  if (rateBuckets.size > 5000) rateBuckets.clear();
+  return false;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const origin = req.headers.get("origin");
